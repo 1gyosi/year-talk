@@ -97,11 +97,14 @@ b.back,span.back,.tag.back{background:var(--red)}b.fwd,span.fwd,.tag.fwd{backgro
 .qc:not(.flip):not(:disabled):hover .in{transform:translateY(-10px)}
 .qc.flip .in{transform:rotateY(180deg)}
 .qc .f,.qc .b{position:absolute;inset:0;border-radius:22px;-webkit-backface-visibility:hidden;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 8px 0 rgba(0,0,0,.14),0 16px 28px rgba(61,80,100,.2)}
-.qc .b{color:#fff}
-.qc .b.back{background:var(--red)}.qc .b.fwd{background:var(--ice)}
-.qc .b::after{content:'';position:absolute;inset:12px;border:3px dashed rgba(255,255,255,.5);border-radius:16px}
-.qc .b big{font:400 70px Jua;line-height:1}
-.qc .b small{font:400 30px Jua;margin-top:10px}
+.qc .b{color:#fff;overflow:hidden}
+/* 카드 뒷면 — 크리스마스 포장지(눈송이 점) + 금테 + 가운데 캐릭터 메달 + 금빛 리본 띠 */
+.qc .b.back{background:radial-gradient(circle,rgba(255,255,255,.32) 0 2.5px,transparent 3.5px) 0 0/38px 38px,radial-gradient(circle,rgba(255,255,255,.18) 0 1.8px,transparent 2.8px) 19px 19px/38px 38px,linear-gradient(155deg,#dc5a4f,#a5302a)}
+.qc .b.fwd{background:radial-gradient(circle,rgba(255,255,255,.3) 0 2.5px,transparent 3.5px) 0 0/38px 38px,radial-gradient(circle,rgba(255,255,255,.16) 0 1.8px,transparent 2.8px) 19px 19px/38px 38px,linear-gradient(155deg,#3f9a6a,#1d5a3d)}
+.qc .b::after{content:'';position:absolute;inset:9px;border:3px solid #f1c453;border-radius:16px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.18)}
+.qc .b .md{position:relative;z-index:1;width:112px;height:112px;margin-top:-34px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#fffdf7,#f6e7c8);border:5px solid #f1c453;box-shadow:0 5px 0 rgba(0,0,0,.18),0 0 0 4px rgba(255,255,255,.25);overflow:hidden}
+.qc .b .md img{width:100%;height:100%;object-fit:cover;object-position:50% 8%}
+.qc .b .rb{position:absolute;z-index:2;left:50%;bottom:16px;transform:translateX(-50%);white-space:nowrap;padding:5px 26px 6px;background:linear-gradient(#f6d272,#e2a930);color:#6b3a14;font:400 26px Jua;line-height:1.1;clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%,6% 50%);box-shadow:0 3px 0 rgba(0,0,0,.18)}
 .qc .f{background:var(--cream);transform:rotateY(180deg);padding:20px;box-sizing:border-box;font:400 32px Jua;line-height:1.25;color:var(--brown);text-align:center;word-break:keep-all;border:5px solid var(--gold)}
 .qc:disabled{cursor:default}
 /* 질문 크게 */
@@ -674,10 +677,11 @@ function renderSaid() {
   $('hSaid').innerHTML = `<h3>💬 오늘 나온 질문</h3>${T.length ? T.slice(0, 6).map((t) => { const q = state.qs[t.qi] || { q: '', g: 'back' }; return `<div class="srow"><b class="${gOf(q.g)}">${t.no}번</b><span>${esc(q.q)}</span></div>`; }).join('')
     + (T.length > 6 ? `<div class="snone">… 앞의 ${T.length - 6}개</div>` : '') : '<div class="snone">친구가 이야기한 질문이<br>여기 쌓여요</div>'}`;
 }
+const CARD_CH = ['dog-cheer.webp', 'cat-reach.webp', 'tiger-raise.webp']; // 카드 뒷면 메달 — 강아지·고양이·호랑이 번갈아
 function renderDeck() {
-  $('deck').innerHTML = state.deal.map((qi) => {
+  $('deck').innerHTML = state.deal.map((qi, i) => {
     const q = state.qs[qi], g = gOf(q.g);
-    return `<button type="button" class="qc" data-qi="${qi}" title="${GROUP[g].name} 카드 — 눌러서 뒤집어요" aria-label="${GROUP[g].name} 카드"><div class="in"><div class="b ${g}"><big>${GROUP[g].big}</big><small>${GROUP[g].name}</small></div><div class="f">${esc(q.q)}</div></div></button>`;
+    return `<button type="button" class="qc" data-qi="${qi}" title="${GROUP[g].name} 카드 — 눌러서 뒤집어요" aria-label="${GROUP[g].name} 카드"><div class="in"><div class="b ${g}"><span class="md"><img src="assets/${CARD_CH[i % CARD_CH.length]}" alt=""></span><span class="rb">${GROUP[g].big} ${GROUP[g].name}</span></div><div class="f">${esc(q.q)}</div></div></button>`;
   }).join('');
 }
 function renderBigQ(fresh) {
